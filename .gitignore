@@ -1,0 +1,12 @@
+.vault_pass
+vault.yml
+keys/
+*.pem
+*.key
+*.pub
+group_vars/all/*
+
+# --- ansible junk ---
+*.retry
+.ansible/
+

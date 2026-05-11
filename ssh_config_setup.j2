@@ -1,0 +1,24 @@
+# --- ANSIBLE MANAGED SSH CONFIG - DO NOT EDIT MANUALLY ---
+
+Host {{ groups['linux'] | join(' ') }}
+    IdentityFile ~/.ssh/home_mesh/cluster_key
+    StrictHostKeyChecking no
+    UserKnownHostsFile /dev/null
+    LogLevel ERROR
+
+{% for host in groups['linux'] %}
+Host {{ host }}
+    HostName {{ hostvars[host]['ansible_host'] }}
+    User {{ hostvars[host]['ansible_user'] | default(ansible_user) }}
+    {% if hostvars[host]['ansible_port'] is defined %}
+    Port {{ hostvars[host]['ansible_port'] }}
+    {% endif %}
+
+{% endfor %}
+
+
+Host *
+    ForwardAgent yes
+    ConntectTimeout 10
+    ServerAliveInterval 60
+    ServerAliveCountMax 30

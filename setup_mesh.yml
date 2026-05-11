@@ -1,0 +1,61 @@
+- name: Configure Full Mesh SSH Cluster
+  hosts: linux
+  gather_facts: no
+
+  vars:
+    local_key_path: "./keys/cluster_key"
+    local_pub_key_path: "./keys/cluster_key.pub"
+
+  tasks:
+    - name: Ensure .ssh directory exists
+      file:
+        path: ~/.ssh
+        state: directory
+        mode: '0700'
+
+    - name: Ensure home_mesh key folder exists
+      file:
+        path: ~/.ssh/home_mesh
+        state: directory
+        mode: '0700'
+
+    - name: Install Master Public Key 
+      authorized_key:
+        user: "{{ ansible_user }}"
+        state: present
+        key: "{{ lookup('file', local_pub_key_path) }}"
+
+    - name: Install Master Private Key
+      copy:
+        src: "{{ local_key_path }}"
+        dest: ~/.ssh/home_mesh/cluster_key
+        mode: '0600'
+
+    - name: Generate Global SSH Config
+      blockinfile:
+        path: ~/.ssh/config
+        create: yes
+        mode: '0600'
+        marker: "# {mark} ANSIBLE MANAGED MESH"
+        block: "{{ lookup('template', 'ssh_config_setup.j2') }}"
+          
+          
+          
+          
+          
+          
+          
+          
+          
+# Host *
+ #   IdentityFile ~/.ssh/id_ed25519
+ #   StrictHostKeyChecking no
+ #   UserKnownHostsFile /dev/
+ # {% for host in groups['linux'] %}
+ # Host {{ host }}
+ #   HostName {{ hostvars[host]['ansible_host'] }}
+ #   User {{ hostvars[host]['ansible_user'] | default(ansible_user) }}
+ #   {% if hostvars[host]['ansible_port'] is defined %}
+ #   Port {{ hostvars[host]['ansible_port'] }}
+ #   {% endi
+ # {% endfor %}
